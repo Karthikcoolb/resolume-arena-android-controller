@@ -31,7 +31,8 @@ data class ResolumeUiState(
     val errorMessage: String? = null,
     val composition: ResolumeComposition = ResolumeComposition(),
     val isRefreshing: Boolean = false,
-    val settings: AppSettings = AppSettings()
+    val settings: AppSettings = AppSettings(),
+    val settingsLoaded: Boolean = false
 ) {
     val showThumbnails: Boolean get() = settings.showThumbnails
 }
@@ -55,8 +56,12 @@ class ResolumeViewModel(application: Application) : AndroidViewModel(application
                 it.copy(
                     profiles = profiles,
                     activeProfile = active,
-                    settings = settings
+                    settings = settings,
+                    settingsLoaded = true
                 )
+            }
+            if (settings.autoConnectOnLaunch && active != null) {
+                connect()
             }
         }
     }
@@ -201,7 +206,19 @@ class ResolumeViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun triggerClip(clipId: Long, layerIndex: Int) {
-        val profile = _uiState.value.activeProfile ?: return
+        val stateSnapshot = _uiState.value
+        val profile = stateSnapshot.activeProfile ?: return
+        val targetLayer = stateSnapshot.composition.layers.firstOrNull { it.index == layerIndex }
+        val targetClip = targetLayer?.clips?.firstOrNull { it.id == clipId }
+
+        if (stateSnapshot.settings.clipTapBehavior == com.resolume.controller.data.model.ClipTapBehavior.TOGGLE &&
+            targetClip?.playState == ClipPlayState.CONNECTED &&
+            targetLayer != null
+        ) {
+            clearLayer(targetLayer.id, layerIndex)
+            return
+        }
+
         // Optimistic update for snappy VJ feedback
         _uiState.update { state ->
             val updatedLayers = state.composition.layers.map { layer ->

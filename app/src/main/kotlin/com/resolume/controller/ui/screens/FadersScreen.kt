@@ -134,7 +134,10 @@ fun FadersScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Master Opacity", style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            text = if (uiState.settings.lockMasterFader) "Master Opacity (Locked)" else "Master Opacity",
+                            style = MaterialTheme.typography.labelLarge
+                        )
                         Text(
                             "${(masterVal * 100).roundToInt()}%",
                             style = MaterialTheme.typography.labelLarge,
@@ -145,7 +148,7 @@ fun FadersScreen(
                     Slider(
                         value = masterVal,
                         onValueChange = { onMasterOpacityChange(it.toDouble()) },
-                        enabled = comp.masterOpacityParam != null,
+                        enabled = comp.masterOpacityParam != null && !uiState.settings.lockMasterFader,
                         colors = SliderDefaults.colors(
                             thumbColor = MaterialTheme.colorScheme.primary,
                             activeTrackColor = MaterialTheme.colorScheme.primary

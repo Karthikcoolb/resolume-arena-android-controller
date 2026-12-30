@@ -102,11 +102,41 @@ enum class TileSize(val label: String, val widthDp: Int, val heightDp: Int) {
 }
 
 @Serializable
+enum class AccentTheme(val label: String, val primaryHex: Long, val onPrimaryHex: Long) {
+    EMERALD("Emerald", 0xFF00E5A3, 0xFF003826),
+    CYAN("Cyan", 0xFF4CC9F0, 0xFF003546),
+    AMBER("Amber", 0xFFFFAB2E, 0xFF442B00),
+    MAGENTA("Magenta", 0xFFFF4D8D, 0xFF4A001E),
+    MONO("Mono", 0xFFE6EBF2, 0xFF0E1116)
+}
+
+@Serializable
+enum class ClipTapBehavior(val label: String) {
+    TRIGGER("Trigger"),
+    TOGGLE("Toggle")
+}
+
+@Serializable
+enum class StartupTab(val label: String, val index: Int) {
+    CLIPS("Clips", 0),
+    FADERS("Faders", 1),
+    HOSTS("Hosts", 2)
+}
+
+@Serializable
 data class AppSettings(
     val showThumbnails: Boolean = true,
     val hideEmptyLayers: Boolean = false,
+    val showLayerControls: Boolean = true,
+    val showColumnHeaders: Boolean = true,
+    val showMasterBarInGrid: Boolean = true,
     val tileSize: TileSize = TileSize.NORMAL,
+    val accentTheme: AccentTheme = AccentTheme.EMERALD,
+    val clipTapBehavior: ClipTapBehavior = ClipTapBehavior.TRIGGER,
+    val lockMasterFader: Boolean = false,
     val keepScreenOn: Boolean = true,
     val confirmClearAll: Boolean = true,
-    val hapticFeedback: Boolean = true
+    val hapticFeedback: Boolean = true,
+    val autoConnectOnLaunch: Boolean = false,
+    val startupTab: StartupTab = StartupTab.HOSTS
 )

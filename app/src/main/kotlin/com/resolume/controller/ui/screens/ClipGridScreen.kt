@@ -133,6 +133,7 @@ fun ClipGridScreen(
             .background(MaterialTheme.colorScheme.background)
     ) {
         // Intuitive 2-Row Master & Quick Action Bar
+        if (settings.showMasterBarInGrid) {
         Surface(
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 2.dp,
@@ -149,7 +150,7 @@ fun ClipGridScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "MASTER",
+                        text = if (settings.lockMasterFader) "MASTER (LOCKED)" else "MASTER",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -158,7 +159,7 @@ fun ClipGridScreen(
                     Slider(
                         value = masterVal,
                         onValueChange = { onMasterOpacityChange(it.toDouble()) },
-                        enabled = composition.masterOpacityParam != null,
+                        enabled = composition.masterOpacityParam != null && !settings.lockMasterFader,
                         colors = SliderDefaults.colors(
                             thumbColor = MaterialTheme.colorScheme.primary,
                             activeTrackColor = MaterialTheme.colorScheme.primary
@@ -273,9 +274,10 @@ fun ClipGridScreen(
                 }
             }
         }
+        }
 
         // Column Headers Row
-        if (composition.columns.isNotEmpty()) {
+        if (settings.showColumnHeaders && composition.columns.isNotEmpty()) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -283,24 +285,26 @@ fun ClipGridScreen(
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f))
                     .padding(vertical = 6.dp)
             ) {
-                Box(
-                    contentAlignment = Alignment.CenterStart,
-                    modifier = Modifier
-                        .width(layerHeaderWidth)
-                        .padding(horizontal = 10.dp)
-                ) {
-                    Text(
-                        text = "LAYERS",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = FontWeight.Bold
-                    )
+                if (settings.showLayerControls) {
+                    Box(
+                        contentAlignment = Alignment.CenterStart,
+                        modifier = Modifier
+                            .width(layerHeaderWidth)
+                            .padding(horizontal = 10.dp)
+                    ) {
+                        Text(
+                            text = "LAYERS",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier
                         .horizontalScroll(horizontalScrollState)
-                        .padding(end = 12.dp)
+                        .padding(start = if (settings.showLayerControls) 0.dp else 12.dp, end = 12.dp)
                 ) {
                     composition.columns.forEach { col ->
                         Surface(
@@ -354,6 +358,7 @@ fun ClipGridScreen(
                     layer = layer,
                     profile = profile,
                     showThumbnails = uiState.showThumbnails,
+                    showLayerControls = settings.showLayerControls,
                     horizontalScrollState = horizontalScrollState,
                     layerHeaderWidth = layerHeaderWidth,
                     clipWidth = clipWidth,
@@ -410,6 +415,7 @@ private fun LayerClipRow(
     layer: ResolumeLayer,
     profile: HostProfile?,
     showThumbnails: Boolean,
+    showLayerControls: Boolean,
     horizontalScrollState: androidx.compose.foundation.ScrollState,
     layerHeaderWidth: androidx.compose.ui.unit.Dp,
     clipWidth: androidx.compose.ui.unit.Dp,
@@ -425,85 +431,87 @@ private fun LayerClipRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
     ) {
-        // Sticky Layer Header
-        Surface(
-            color = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(topEnd = 8.dp, bottomEnd = 8.dp),
-            border = BorderStroke(
-                width = if (hasPlayingClip) 1.5.dp else 1.dp,
-                color = if (hasPlayingClip) MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
-                else MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
-            ),
-            modifier = Modifier
-                .width(layerHeaderWidth)
-                .height(clipHeight)
-                .padding(end = 6.dp)
-        ) {
-            Column(
-                verticalArrangement = Arrangement.SpaceBetween,
+        if (showLayerControls) {
+            // Sticky Layer Header
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(topEnd = 8.dp, bottomEnd = 8.dp),
+                border = BorderStroke(
+                    width = if (hasPlayingClip) 1.5.dp else 1.dp,
+                    color = if (hasPlayingClip) MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                    else MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
+                ),
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(7.dp)
+                    .width(layerHeaderWidth)
+                    .height(clipHeight)
+                    .padding(end = 6.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
+                Column(
+                    verticalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(7.dp)
                 ) {
-                    if (hasPlayingClip) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        if (hasPlayingClip) {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary)
+                            )
+                            Spacer(Modifier.width(5.dp))
+                        }
+                        Text(
+                            text = layer.name,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = if (hasPlayingClip) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                         )
-                        Spacer(Modifier.width(5.dp))
                     }
+
+                    val bypassed = layer.bypassedParam?.value == true
+                    val solo = layer.soloParam?.value == true
+                    val opacityPct = ((layer.opacityParam?.value ?: 1.0) * 100).roundToInt()
+
                     Text(
-                        text = layer.name,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        color = if (hasPlayingClip) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                        text = "Opacity $opacityPct%",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
 
-                val bypassed = layer.bypassedParam?.value == true
-                val solo = layer.soloParam?.value == true
-                val opacityPct = ((layer.opacityParam?.value ?: 1.0) * 100).roundToInt()
-
-                Text(
-                    text = "Opacity $opacityPct%",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = 10.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    MiniToggleChip(
-                        label = "X",
-                        active = false,
-                        activeColor = MaterialTheme.colorScheme.error,
-                        onClick = onClearLayer,
-                        modifier = Modifier.weight(1f)
-                    )
-                    MiniToggleChip(
-                        label = "B",
-                        active = bypassed,
-                        activeColor = MaterialTheme.colorScheme.error,
-                        onClick = onToggleBypass,
-                        modifier = Modifier.weight(1f)
-                    )
-                    MiniToggleChip(
-                        label = "S",
-                        active = solo,
-                        activeColor = MaterialTheme.colorScheme.tertiary,
-                        onClick = onToggleSolo,
-                        modifier = Modifier.weight(1f)
-                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        MiniToggleChip(
+                            label = "X",
+                            active = false,
+                            activeColor = MaterialTheme.colorScheme.error,
+                            onClick = onClearLayer,
+                            modifier = Modifier.weight(1f)
+                        )
+                        MiniToggleChip(
+                            label = "B",
+                            active = bypassed,
+                            activeColor = MaterialTheme.colorScheme.error,
+                            onClick = onToggleBypass,
+                            modifier = Modifier.weight(1f)
+                        )
+                        MiniToggleChip(
+                            label = "S",
+                            active = solo,
+                            activeColor = MaterialTheme.colorScheme.tertiary,
+                            onClick = onToggleSolo,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
         }
@@ -513,7 +521,7 @@ private fun LayerClipRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier
                 .horizontalScroll(horizontalScrollState)
-                .padding(end = 12.dp)
+                .padding(start = if (showLayerControls) 0.dp else 12.dp, end = 12.dp)
         ) {
             layer.clips.forEach { clip ->
                 ClipTile(

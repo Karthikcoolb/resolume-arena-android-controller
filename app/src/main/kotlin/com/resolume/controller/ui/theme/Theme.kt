@@ -27,23 +27,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 import androidx.compose.ui.graphics.Color
+import com.resolume.controller.data.model.AccentTheme
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFF00E5A3),
-    onPrimary = Color(0xFF003826),
-    primaryContainer = Color(0xFF005139),
-    onPrimaryContainer = Color(0xFF72FFCE),
+private fun buildDarkColorScheme(accent: AccentTheme) = darkColorScheme(
+    primary = Color(accent.primaryHex),
+    onPrimary = Color(accent.onPrimaryHex),
+    primaryContainer = Color(accent.primaryHex).copy(alpha = 0.22f),
+    onPrimaryContainer = Color(accent.primaryHex),
     secondary = Color(0xFF4CC9F0),
     onSecondary = Color(0xFF003546),
     tertiary = Color(0xFFFFAB2E),
     onTertiary = Color(0xFF442B00),
-    background = Color(0xFF0E1116),
+    background = Color(0xFF0B0D11),
     onBackground = Color(0xFFE6EBF2),
-    surface = Color(0xFF151921),
+    surface = Color(0xFF13161D),
     onSurface = Color(0xFFE6EBF2),
-    surfaceVariant = Color(0xFF1E2430),
-    onSurfaceVariant = Color(0xFFA7B1C2),
-    outline = Color(0xFF333C4D),
+    surfaceVariant = Color(0xFF1B202B),
+    onSurfaceVariant = Color(0xFF98A2B3),
+    outline = Color(0xFF2B3240),
     error = Color(0xFFFF5252),
     onError = Color(0xFFFFFFFF)
 )
@@ -57,6 +58,7 @@ private val LightColorScheme = lightColorScheme(
 
 @Composable
 fun ResolumeControllerTheme(
+    accentTheme: AccentTheme = AccentTheme.EMERALD,
     darkTheme: Boolean = true,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
@@ -66,7 +68,7 @@ fun ResolumeControllerTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        darkTheme -> DarkColorScheme
+        darkTheme -> buildDarkColorScheme(accentTheme)
         else -> LightColorScheme
     }
 

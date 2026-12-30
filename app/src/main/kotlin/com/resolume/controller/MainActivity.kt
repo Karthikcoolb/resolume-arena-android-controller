@@ -56,8 +56,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            ResolumeControllerTheme {
-                ResolumeControllerApp()
+            val viewModel: ResolumeViewModel = viewModel()
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            ResolumeControllerTheme(accentTheme = uiState.settings.accentTheme) {
+                ResolumeControllerApp(viewModel = viewModel)
             }
         }
     }
@@ -69,8 +71,14 @@ fun ResolumeControllerApp(
     viewModel: ResolumeViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var selectedTab by rememberSaveable { mutableIntStateOf(2) } // Start on Hosts tab
+    var selectedTab by rememberSaveable { mutableIntStateOf(2) }
+    var appliedStartupTab by rememberSaveable { mutableIntStateOf(0) }
     val view = LocalView.current
+
+    if (uiState.settingsLoaded && appliedStartupTab == 0) {
+        selectedTab = uiState.settings.startupTab.index
+        appliedStartupTab = 1
+    }
 
     DisposableEffect(uiState.settings.keepScreenOn) {
         view.keepScreenOn = uiState.settings.keepScreenOn
