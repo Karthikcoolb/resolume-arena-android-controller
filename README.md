@@ -40,6 +40,8 @@ Resolume Arena has a great built-in API, but there was no dedicated, open-source
   <img src="assets/screenshots/faders.jpg" width="28%" alt="Live Faders" />
   &nbsp;&nbsp;
   <img src="assets/screenshots/demo.gif" width="28%" alt="Live Demo" />
+  <img src= "assets/screenshots/Screenshot_2026-12-30-16-31-47-412_com.resolume.controller-edit.jpg"
+width="28%" alt="Settings" />
 </p>
 
 ---
